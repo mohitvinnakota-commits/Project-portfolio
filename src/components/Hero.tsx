@@ -23,84 +23,95 @@ const fadeUp = {
   }),
 };
 
+const sectionVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.12, delayChildren: 0.2 } },
+};
+
 export default function Hero() {
-  const name = "Julien";
+  const name = "V. Mohit Chandra";
   return (
-    <section className="min-h-screen flex flex-col justify-center relative overflow-hidden" style={{ padding: "100px 0 60px" }}>
-      <div className="max-w-[1200px] mx-auto w-full px-6">
-        <div className="flex flex-col items-center">
-          <motion.p
-            className="font-display text-black uppercase tracking-[0.15em] text-sm mb-2"
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={0}
-          >
-            The Designer
-          </motion.p>
+    <motion.section
+      className="relative flex flex-col items-center justify-center overflow-hidden"
+      style={{ minHeight: "100vh", padding: "100px 24px 60px" }}
+      variants={sectionVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <div className="flex flex-col items-center justify-center w-full max-w-[1200px] mx-auto text-center">
+        <motion.p
+          className="font-inter text-black"
+          style={{ fontSize: "19px", fontWeight: 800, letterSpacing: "-0.02em", lineHeight: 1.6, marginBottom: "24px" }}
+          variants={fadeUp}
+          custom={0}
+        >
+          The Designer
+        </motion.p>
 
-          <h1
-            className="font-display text-black leading-none text-center"
-            style={{ fontSize: "clamp(60px, 15vw, 180px)", letterSpacing: "-0.03em", perspective: "1500px" }}
-          >
-            {name.split("").map((letter, i) => (
-              <motion.span
-                key={i}
-                className="inline-block"
-                custom={i}
-                variants={letterVariants}
-                initial="hidden"
-                animate="visible"
-                style={{ transformStyle: "preserve-3d" }}
-              >
-                {letter}
-              </motion.span>
-            ))}
-          </h1>
+        <motion.h1
+          className="font-display text-red leading-[0.8em] uppercase text-center"
+          style={{ fontSize: "clamp(36px, 7.5vw, 160px)", letterSpacing: "-0.07em", perspective: "1500px", marginBottom: "48px" }}
+          variants={fadeUp}
+          custom={1}
+        >
+          {name.split("").map((letter, i) => (
+            <motion.span
+              key={i}
+              className="inline-block"
+              custom={i}
+              variants={letterVariants}
+              style={{ transformStyle: "preserve-3d" }}
+            >
+              {letter === " " ? "\u00A0" : letter}
+            </motion.span>
+          ))}
+        </motion.h1>
 
-          <div className="flex gap-6 mt-4 font-display text-black uppercase tracking-[0.1em] text-sm">
-            {["Figma", "Photography", "2002"].map((item, i) => (
-              <motion.span key={item} custom={i + 1} variants={fadeUp} initial="hidden" animate="visible">
-                {item}
-              </motion.span>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex gap-6 mt-16 justify-center">
-          <motion.div className="flex-1 max-w-[45%]" custom={4} variants={fadeUp} initial="hidden" animate="visible">
-            <div style={{ aspectRatio: "1.03", border: "2px solid #000" }}>
-              <img
-                src="https://framerusercontent.com/images/FFh1z4lVkIJqz3O1N9XsEVqD6A.webp?lossless=1&width=1332&height=1290"
-                alt="Black and white portrait"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </motion.div>
-          <motion.div className="flex-1 max-w-[35%]" custom={5} variants={fadeUp} initial="hidden" animate="visible">
-            <div style={{ aspectRatio: "0.724" }}>
-              <img
-                src="https://framerusercontent.com/images/03ri7Sei6WndQulKDzn4Tfwm6S4.webp?lossless=1&width=940&height=1298"
-                alt="Blurred black and white"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </motion.div>
-        </div>
-
-        <div className="flex justify-between items-end mt-12 max-w-[1200px] mx-auto px-6">
-          <motion.p className="font-display text-black uppercase tracking-[0.05em] text-base" custom={6} variants={fadeUp} initial="hidden" animate="visible">
-            THalia Hall<br />Chicago.
-          </motion.p>
-          <motion.p className="font-display text-black uppercase tracking-[0.05em] text-base text-right" custom={7} variants={fadeUp} initial="hidden" animate="visible">
-            Everything happens<br />for a reason
-          </motion.p>
-        </div>
+        <motion.div
+          className="flex items-center justify-center gap-8 font-inter text-black uppercase text-center"
+          style={{ fontSize: "19px", fontWeight: 800, letterSpacing: "-0.02em" }}
+          variants={fadeUp}
+          custom={2}
+        >
+          {["Figma", "Photography", "2002"].map((item, i) => (
+            <span key={item}>{item}</span>
+          ))}
+        </motion.div>
       </div>
 
-      <motion.div className="w-full flex justify-center mt-16" custom={8} variants={fadeUp} initial="hidden" animate="visible">
+      <div className="flex gap-6 mt-16 justify-center w-full max-w-[1200px] mx-auto px-6">
+        <motion.div className="flex-1 max-w-[45%]" variants={fadeUp} custom={3}>
+          <div style={{ aspectRatio: "1.03", border: "2px solid #000" }}>
+            <img
+              src="https://framerusercontent.com/images/FFh1z4lVkIJqz3O1N9XsEVqD6A.webp?lossless=1&width=1332&height=1290"
+              alt="Black and white portrait"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </motion.div>
+        <motion.div className="flex-1 max-w-[35%]" variants={fadeUp} custom={4}>
+          <div style={{ aspectRatio: "0.724" }}>
+            <img
+              src="https://framerusercontent.com/images/03ri7Sei6WndQulKDzn4Tfwm6S4.webp?lossless=1&width=940&height=1298"
+              alt="Blurred black and white"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </motion.div>
+      </div>
+
+      <div className="flex justify-between items-end mt-12 w-full max-w-[1200px] mx-auto px-6">
+        <motion.p className="font-inter text-black text-sm font-bold uppercase tracking-[0.05em]" variants={fadeUp} custom={5}>
+          THalia Hall<br />Chicago.
+        </motion.p>
+        <motion.p className="font-inter text-black text-sm font-bold uppercase tracking-[0.05em] text-right" variants={fadeUp} custom={6}>
+          Everything happens<br />for a reason
+        </motion.p>
+      </div>
+
+      <motion.div className="w-full flex justify-center mt-16" variants={fadeUp} custom={7}>
         <div className="h-px w-[calc(100%-48px)] max-w-[1140px]" style={{ background: "#000" }} />
       </motion.div>
-    </section>
+    </motion.section>
   );
 }

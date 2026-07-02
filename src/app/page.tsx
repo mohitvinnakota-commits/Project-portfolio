@@ -1,7 +1,6 @@
 import Hero from "@/components/Hero";
 import ProjectsSection from "@/components/ProjectsSection";
-import FilmSection from "@/components/FilmSection";
-import VideoSection from "@/components/VideoSection";
+import FilmsSection from "@/components/FilmsSection";
 import Footer from "@/components/Footer";
 
 export default function Home() {
@@ -9,8 +8,7 @@ export default function Home() {
     <>
       <Hero />
       <ProjectsSection />
-      <FilmSection />
-      <VideoSection />
+      <FilmsSection />
       <Footer />
     </>
   );

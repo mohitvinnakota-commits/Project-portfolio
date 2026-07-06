@@ -79,28 +79,37 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      <div className="flex gap-6 mt-16 justify-center w-full max-w-[1200px] mx-auto px-6">
-        <motion.div className="flex-1 max-w-[45%]" variants={fadeUp} custom={3}>
-          <div style={{ aspectRatio: "1.03", border: "2px solid #000" }}>
-            <img
-              src="https://framerusercontent.com/images/FFh1z4lVkIJqz3O1N9XsEVqD6A.webp?lossless=1&width=1332&height=1290"
-              alt="Black and white portrait"
-              className="w-full h-full object-cover"
-            />
-          </div>
+      <div
+        className="flex gap-8 mt-20 w-full max-w-[1400px] mx-auto px-6"
+        style={{ height: "clamp(450px, 60vh, 720px)" }}
+      >
+        <motion.div
+          className="overflow-hidden"
+          style={{ flex: "1.5", border: "2px solid #000" }}
+          variants={fadeUp}
+          custom={3}
+        >
+          <img
+            src="https://framerusercontent.com/images/FFh1z4lVkIJqz3O1N9XsEVqD6A.webp?lossless=1&width=1332&height=1290"
+            alt="Black and white portrait"
+            className="w-full h-full object-cover"
+          />
         </motion.div>
-        <motion.div className="flex-1 max-w-[35%]" variants={fadeUp} custom={4}>
-          <div style={{ aspectRatio: "0.724" }}>
-            <img
-              src="https://framerusercontent.com/images/03ri7Sei6WndQulKDzn4Tfwm6S4.webp?lossless=1&width=940&height=1298"
-              alt="Blurred black and white"
-              className="w-full h-full object-cover"
-            />
-          </div>
+        <motion.div
+          className="overflow-hidden"
+          style={{ flex: "1" }}
+          variants={fadeUp}
+          custom={4}
+        >
+          <img
+            src="https://framerusercontent.com/images/03ri7Sei6WndQulKDzn4Tfwm6S4.webp?lossless=1&width=940&height=1298"
+            alt="Blurred black and white"
+            className="w-full h-full object-cover"
+          />
         </motion.div>
       </div>
 
-      <div className="flex justify-between items-end mt-12 w-full max-w-[1200px] mx-auto px-6">
+      <div className="flex justify-between items-end mt-16 w-full max-w-[1400px] mx-auto px-6">
         <motion.p className="font-inter text-black text-sm font-bold uppercase tracking-[0.05em]" variants={fadeUp} custom={5}>
           THalia Hall<br />Chicago.
         </motion.p>
@@ -110,7 +119,7 @@ export default function Hero() {
       </div>
 
       <motion.div className="w-full flex justify-center mt-16" variants={fadeUp} custom={7}>
-        <div className="h-px w-[calc(100%-48px)] max-w-[1140px]" style={{ background: "#000" }} />
+        <div className="h-px w-[calc(100%-48px)] max-w-[1340px]" style={{ background: "#000" }} />
       </motion.div>
     </motion.section>
   );

@@ -1,8 +1,12 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { animate } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+gsap.registerPlugin(ScrollTrigger);
+
+/* ─── Assets ─── */
 const filmCanister =
   "https://framerusercontent.com/images/H6HVLYknWbJwORYGkXqkOOlkSlk.webp?width=1536&height=2742";
 
@@ -15,239 +19,291 @@ const filmImages = [
   { name: "Vanishing Point", src: "https://framerusercontent.com/images/FFh1z4lVkIJqz3O1N9XsEVqD6A.webp" },
 ];
 
-const CANISTER_H = 513;
-const STRIP_H = 385;
-const TRACK_H = 48;
-const HOLE_W = 20;
-const HOLE_H = 40;
-const HOLE_GAP = 48;
-const FRAME_W = 165;
-const FRAME_H = 242;
-const FRAME_GAP = 70;
-const CANISTER_W = 287;
-const HOLE_COUNT = 22;
-const CANISTER_OFFSET = 124;
-const ROLL_CENTER = Math.round((CANISTER_W - CANISTER_OFFSET) / 2);
-const STRIP_LEFT = 0;
+/* ─── Layout Constants ─── */
+const STRIP_H = 390;
+const SPROCKET_TRACK_H = 28;
+const HOLE_W = 14;
+const HOLE_H = 20;
+const HOLE_GAP = 16;
+const HOLE_RADIUS = 3;
+const FRAME_W = 300;
+const FRAME_H = STRIP_H - SPROCKET_TRACK_H * 2 - 10;
+const FRAME_GAP = 22;
+const FRAME_PAD = 4;
+const HOLE_COUNT = 65;
 
-function StripContent({
-  onFrameClick,
-  revealed,
-}: {
-  onFrameClick: (img: { src: string; name: string }) => void;
-  revealed: boolean;
-}) {
+const CANISTER_W = 240;
+const CANISTER_H = 540;
+const CANISTER_LEFT = -60;
+const PAGE_BG = "#e3e3d7";
+
+/* Derived */
+const CANISTER_RIGHT_EDGE = CANISTER_W + CANISTER_LEFT;
+const STRIP_LEFT = CANISTER_RIGHT_EDGE - 55;
+
+/* ─── Film strip background ─── */
+const STRIP_BG =
+  "linear-gradient(180deg, #1d1d1d 0%, #161616 30%, #121212 50%, #161616 70%, #1d1d1d 100%)";
+
+/* ═══════════════════════════════════════════
+   Sprocket Track
+   ═══════════════════════════════════════════ */
+function SprocketTrack({ count = HOLE_COUNT }: { count?: number }) {
   return (
-    <div className="flex-shrink-0 flex flex-col" style={{ height: "100%" }}>
+    <div
+      className="flex items-center shrink-0"
+      style={{
+        height: SPROCKET_TRACK_H,
+        gap: HOLE_GAP,
+        paddingLeft: 14,
+        paddingRight: 14,
+      }}
+    >
+      {Array.from({ length: count }).map((_, i) => (
         <div
-          className="flex items-center pointer-events-none"
-          style={{ flex: "0 0 auto", height: TRACK_H, gap: HOLE_GAP, paddingLeft: 0 }}
-        >
-          {Array.from({ length: HOLE_COUNT }).map((_, i) => (
-            <div
-              key={`t${i}`}
-              style={{
-                width: HOLE_W,
-                height: HOLE_H,
-                borderRadius: 4,
-                background: "#0a0a0a",
-                border: "3px solid #333",
-                boxShadow: "inset 0 1px 3px rgba(0,0,0,0.7)",
-                flexShrink: 0,
-              }}
-            />
-          ))}
-          <div style={{ width: HOLE_GAP, flexShrink: 0 }} />
-        </div>
-
-      <div
-        className="flex items-center flex-1 pointer-events-none transition-opacity duration-500 ease-out"
-        style={{ paddingLeft: 0, gap: FRAME_GAP, opacity: revealed ? 1 : 0 }}
-      >
-        {filmImages.map((img, i) => (
-          <div
-            key={i}
-            className="flex-shrink-0 relative pointer-events-auto overflow-hidden transition-transform duration-300 ease-out hover:scale-[1.04]"
-            style={{
-              width: FRAME_W,
-              height: FRAME_H,
-              border: "3px solid #242424",
-              borderRadius: 6,
-              boxShadow: "0 6px 20px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.04)",
-              background: "#111",
-              padding: 6,
-              cursor: "pointer",
-            }}
-            onClick={() => onFrameClick(img)}
-          >
-            <div className="w-full h-full overflow-hidden" style={{ borderRadius: 1 }}>
-              <img
-                src={img.src}
-                alt={img.name}
-                className="w-full h-full object-cover transition-transform duration-500 ease-out hover:scale-105"
-                draggable={false}
-              />
-            </div>
-          </div>
-        ))}
-        <div style={{ width: FRAME_GAP, flexShrink: 0 }} />
-      </div>
-
-        <div
-          className="flex items-center pointer-events-none"
-          style={{ flex: "0 0 auto", height: TRACK_H, gap: HOLE_GAP, paddingLeft: 0 }}
-        >
-          {Array.from({ length: HOLE_COUNT }).map((_, i) => (
-            <div
-              key={`b${i}`}
-              style={{
-                width: HOLE_W,
-                height: HOLE_H,
-                borderRadius: 4,
-                background: "#0a0a0a",
-                border: "3px solid #333",
-                boxShadow: "inset 0 1px 3px rgba(0,0,0,0.7)",
-                flexShrink: 0,
-              }}
-            />
-          ))}
-          <div style={{ width: HOLE_GAP, flexShrink: 0 }} />
-        </div>
+          key={i}
+          className="shrink-0"
+          style={{
+            width: HOLE_W,
+            height: HOLE_H,
+            borderRadius: HOLE_RADIUS,
+            background: PAGE_BG,
+            boxShadow:
+              "inset 0 1px 2px rgba(0,0,0,0.5), 0 0 0 0.5px rgba(60,60,60,0.4)",
+          }}
+        />
+      ))}
     </div>
   );
 }
 
+/* ═══════════════════════════════════════════
+   Main Component
+   ═══════════════════════════════════════════ */
 export default function KodakFilm() {
-  const trackRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
-  const marqueeRef = useRef<ReturnType<typeof animate> | null>(null);
-  const [selectedImage, setSelectedImage] = useState<{ src: string; name: string } | null>(null);
-  const [revealed, setRevealed] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<{
+    src: string;
+    name: string;
+  } | null>(null);
 
+  /* ── GSAP ScrollTrigger with pin ── */
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
+    const section = sectionRef.current;
+    const strip = stripRef.current;
+    if (!section || !strip) return;
 
-    track.style.transform = "scaleX(0)";
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let ctx: any;
 
-    const openAnim = animate(
-      track,
-      { scaleX: [0, 1] },
-      { duration: 1.8, ease: [0.645, 0.045, 0.355, 1], delay: 0.3 }
-    );
+    const timer = setTimeout(() => {
+      const totalW = strip.scrollWidth;
+      const vw = window.innerWidth;
+      // End position: last frame's right edge aligns with viewport right edge
+      const endX = Math.min(0, vw - STRIP_LEFT - totalW);
+      const startX = -totalW;
+      const travel = endX - startX;
+      const scrollDist = Math.max(travel * 1.2, vw * 1.5);
 
-    openAnim.finished.then(() => {
-      track.style.transform = "none";
-      setRevealed(true);
+      ctx = gsap.context(() => {
+        gsap.fromTo(
+          strip,
+          { x: startX },
+          {
+            x: endX,
+            ease: "none",
+            force3D: true,
+            scrollTrigger: {
+              trigger: section,
+              start: "top top",
+              end: "+=" + scrollDist,
+              pin: true,
+              scrub: 1,
+              anticipatePin: 1,
+            },
+          }
+        );
+      });
+    }, 80);
 
-      setTimeout(() => {
-        if (stripRef.current) {
-          const marquee = animate(
-            stripRef.current,
-            { x: ["-50%", "0%"] },
-            { repeat: Infinity, duration: 32, ease: "linear", repeatType: "loop" }
-          );
-          marqueeRef.current = marquee as unknown as ReturnType<typeof animate>;
-        }
-      }, 500);
-    });
-
-    return () => openAnim.stop();
+    return () => {
+      clearTimeout(timer);
+      ctx?.revert();
+    };
   }, []);
 
+  /* ── Escape key for lightbox ── */
   useEffect(() => {
     if (!selectedImage) return;
-    const handleKey = (e: KeyboardEvent) => {
+    const h = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelectedImage(null);
     };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
   }, [selectedImage]);
 
   return (
     <>
-      <section className="relative select-none" style={{ background: "#e3e3d7" }}>
+      {/* ═══ Pinned Section ═══ */}
+      <section
+        ref={sectionRef}
+        className="relative select-none"
+        style={{ height: "100vh", background: PAGE_BG, overflow: "hidden" }}
+      >
+        {/* ── Film Strip ── */}
+        <div
+          style={{
+            position: "absolute",
+            left: STRIP_LEFT,
+            top: "50%",
+            transform: "translateY(-50%)",
+            height: STRIP_H,
+            zIndex: 2,
+          }}
+        >
           <div
-            className="relative overflow-hidden"
+            ref={stripRef}
+            className="flex"
             style={{
-              height: CANISTER_H,
-              background: "transparent",
-              boxShadow: "none",
+              height: "100%",
+              willChange: "transform",
             }}
           >
-          <div
-            className="absolute overflow-hidden"
-            style={{
-              left: STRIP_LEFT,
-              right: 0,
-              top: "50%",
-              height: STRIP_H,
-              transform: "translateY(-50%)",
-            }}
-            onMouseEnter={() => marqueeRef.current?.pause()}
-            onMouseLeave={() => marqueeRef.current?.play()}
-          >
+            {/* Single continuous strip */}
             <div
-              ref={trackRef}
-              style={{ height: "100%", width: "100%", willChange: "transform", transformOrigin: "left center" }}
+              className="film-strip-body flex flex-col shrink-0"
+              style={{
+                height: "100%",
+                background: STRIP_BG,
+                borderRadius: 6,
+                overflow: "hidden",
+                position: "relative",
+                boxShadow: [
+                  "0 12px 48px rgba(0,0,0,0.45)",
+                  "0 2px 6px rgba(0,0,0,0.3)",
+                  "inset 0 1px 0 rgba(255,255,255,0.06)",
+                  "inset 0 -1px 0 rgba(255,255,255,0.03)",
+                ].join(", "),
+              }}
             >
+              <SprocketTrack />
+
+              {/* Image Frames */}
               <div
-                ref={stripRef}
-                className="flex"
-                style={{
-                  height: "100%",
-                  width: "max-content",
-                  willChange: "transform",
-                  background: "linear-gradient(180deg, #1c1c1c 0%, #111 100%)",
-                }}
+                className="flex-1 flex items-center"
+                style={{ gap: FRAME_GAP, padding: `0 ${FRAME_GAP}px` }}
               >
-                <StripContent onFrameClick={setSelectedImage} revealed={revealed} />
-                <StripContent onFrameClick={setSelectedImage} revealed={revealed} />
+                {filmImages.map((img, i) => (
+                  <div
+                    key={i}
+                    className="shrink-0 relative overflow-hidden cursor-pointer transition-transform duration-300 ease-out hover:scale-[1.04]"
+                    style={{
+                      width: FRAME_W,
+                      height: FRAME_H,
+                      borderRadius: 5,
+                      border: "3px solid #272727",
+                      background: "#0c0c0c",
+                      boxShadow:
+                        "0 4px 16px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.04)",
+                    }}
+                    onClick={() => setSelectedImage(img)}
+                  >
+                    <div
+                      className="w-full h-full overflow-hidden"
+                      style={{ padding: FRAME_PAD }}
+                    >
+                      <img
+                        src={img.src}
+                        alt={img.name}
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out hover:scale-105"
+                        style={{ borderRadius: 2 }}
+                        draggable={false}
+                      />
+                    </div>
+                    {/* Label pill */}
+                    <div
+                      className="absolute bottom-3 left-3 pointer-events-none"
+                      style={{
+                        padding: "10px 16px",
+                        background: "rgba(0, 0, 0, 0.38)",
+                        backdropFilter: "blur(12px)",
+                        WebkitBackdropFilter: "blur(12px)",
+                        borderRadius: 8,
+                        color: "rgba(255, 255, 255, 0.92)",
+                        fontSize: 13,
+                        fontWeight: 500,
+                        letterSpacing: "0.04em",
+                      }}
+                    >
+                      {img.name}
+                    </div>
+                  </div>
+                ))}
               </div>
+
+              <SprocketTrack />
             </div>
           </div>
+        </div>
 
-          <div
-            className="absolute pointer-events-none"
-            style={{
-              top: 0,
-              bottom: 0,
-              width: CANISTER_W,
-              left: -CANISTER_OFFSET,
-              boxShadow: "6px 0 40px rgba(0,0,0,0.3)",
-              transform: "scale(0.86)",
-              transformOrigin: `${CANISTER_OFFSET}px center`,
-            }}
-          >
-            <img
-              src={filmCanister}
-              alt="Kodak film canister"
-              className="w-full h-full object-cover"
-              draggable={false}
-            />
-          </div>
+        {/* ── Film Canister (highest z-index, overlaps strip) ── */}
+        <div
+          className="absolute pointer-events-none"
+          style={{
+            left: CANISTER_LEFT,
+            top: "50%",
+            transform: "translateY(-50%)",
+            width: CANISTER_W,
+            height: CANISTER_H,
+            zIndex: 10,
+            filter: "drop-shadow(2px 4px 12px rgba(0,0,0,0.2))",
+          }}
+        >
+          <img
+            src={filmCanister}
+            alt="Kodak film canister"
+            className="w-full h-full object-cover"
+            draggable={false}
+          />
         </div>
       </section>
 
+      {/* ═══ Lightbox Modal ═══ */}
       {selectedImage && (
         <div
           className="fixed inset-0 z-[10000] flex items-center justify-center"
-          style={{ background: "rgba(0,0,0,0.85)" }}
+          style={{
+            background: "rgba(0,0,0,0.88)",
+            backdropFilter: "blur(8px)",
+          }}
           onClick={() => setSelectedImage(null)}
         >
-          <div
-            className="relative"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="relative" onClick={(e) => e.stopPropagation()}>
             <img
               src={selectedImage.src}
               alt={selectedImage.name}
-              className="max-w-[90vw] max-h-[90vh] object-contain rounded shadow-2xl"
+              className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg shadow-2xl"
             />
+            <p
+              className="text-center mt-4 font-inter"
+              style={{
+                color: "rgba(255,255,255,0.7)",
+                fontSize: 15,
+                letterSpacing: "0.05em",
+              }}
+            >
+              {selectedImage.name}
+            </p>
             <button
               className="absolute -top-10 right-0 text-white text-3xl hover:opacity-70 transition-opacity"
               onClick={() => setSelectedImage(null)}
-              style={{ background: "none", border: "none", cursor: "pointer", lineHeight: 1 }}
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                lineHeight: 1,
+              }}
             >
               &times;
             </button>
